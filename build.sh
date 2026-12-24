@@ -86,13 +86,13 @@ mkdir $WORKDIR/deps
 cd $WORKDIR/deps
 
 # 编译 openssl
-curl -fLO https://github.com/openssl/openssl/releases/download/openssl-3.5.9/openssl-3.5.9.tar.gz
-tar -zxf openssl-3.5.9.tar.gz
-cd openssl-3.5.9
+curl -fLO https://github.com/openssl/openssl/releases/download/openssl-3.0.9/openssl-3.0.9.tar.gz
+tar -zxf openssl-3.0.9.tar.gz
+cd openssl-3.0.9
 # 修改证书目录和聚合文件路径，让它能在 OpenHarmony 平台上正确地找到证书
-sed -i 's|OPENSSLDIR "/certs"|"/etc/ssl/certs"|' include/internal/common.h
-sed -i 's|OPENSSLDIR "/cert.pem"|"/etc/ssl/certs/cacert.pem"|' include/internal/common.h
-./Configure --prefix=/opt/deps --openssldir=/etc/ssl no-legacy no-module no-shared no-engine linux-aarch64
+#sed -i 's|OPENSSLDIR "/certs"|"/etc/ssl/certs"|' include/internal/common.h
+#sed -i 's|OPENSSLDIR "/cert.pem"|"/etc/ssl/certs/cacert.pem"|' include/internal/common.h
+./Configure --prefix=/opt/deps --openssldir=/etc/ssl no-legacy no-module no-engine linux-aarch64
 make -j$(nproc)
 make install_dev
 cd ..
@@ -101,7 +101,7 @@ cd ..
 curl -fLO https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz
 tar -zxf zlib-1.3.1.tar.gz
 cd zlib-1.3.1
-./configure --prefix=/opt/deps --static
+./configure --prefix=/opt/deps
 make -j$(nproc)
 make install
 cd ..
@@ -136,26 +136,6 @@ find . -type f \( -perm -0111 -o -name "*.so*" \) | while read FILE; do
     fi
 done
 cd $WORKDIR
-
-# 履行开源义务，把使用的开源软件的 license 全部聚合起来放到制品中
-cat <<EOF > /opt/curl-8.19.0-ohos-arm64/licenses.txt
-This document describes the licenses of all software distributed with the
-bundled application.
-==========================================================================
-
-curl
-=============
-$(cat curl-8.19.0/COPYING)
-
-openssl
-=============
-$(cat deps/openssl-3.5.9/LICENSE.txt)
-$(cat deps/openssl-3.5.9/AUTHORS.md)
-
-zlib
-=============
-$(cat deps/zlib-1.3.1/LICENSE)
-EOF
 
 # 打包最终产物
 cp -r /opt/curl-8.19.0-ohos-arm64 ./
